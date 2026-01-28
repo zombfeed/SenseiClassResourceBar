@@ -31,7 +31,7 @@ local baseLocale = {
     ["SETTINGS_BUTTON_EXPORT_WITHOUT_POWER_COLORS"] = "Export Without Power Colors",
     ["SETTINGS_BUTTON_IMPORT"] = "Import",
     ["SETTING_OPEN_AFTER_EDIT_MODE_CLOSE"] = "Settings will open after leaving Edit Mode",
-    
+
     -- Power
     ["HEALTH"] = HEALTH,
     ["MANA"] = POWER_TYPE_MANA,
@@ -50,7 +50,8 @@ local baseLocale = {
     ["FROST_RUNE"] = COMBAT_TEXT_RUNE_FROST,
     ["UNHOLY_RUNE"] = COMBAT_TEXT_RUNE_UNHOLY,
     ["COMBO_POINTS"] = COMBO_POINTS,
-    ["OVERCHARGED_COMBO_POINTS"] = "Overcharged Combo Points",
+    ["NEAR_MAX_COMBO_POINTS"] = "Near Max Combo Points",
+    ["MAX_COMBO_POINTS"] = "Max Combo Points",    ["OVERCHARGED_COMBO_POINTS"] = "Overcharged Combo Points",
     ["SOUL_SHARDS"] = SOUL_SHARDS,
     ["HOLY_POWER"] = HOLY_POWER,
     ["CHI"] = CHI,

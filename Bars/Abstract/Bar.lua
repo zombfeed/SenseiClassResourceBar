@@ -1022,11 +1022,14 @@ function BarMixin:UpdateFragmentedPowerDisplay(layoutName, data, maxPower)
     local r, g, b, a = self.StatusBar:GetStatusBarColor()
     local color = { r = r, g = g, b = b, a = a or 1 }
 
-    if resource == Enum.PowerType.ComboPoints then
+   if resource == Enum.PowerType.ComboPoints then
         local current = UnitPower("player", resource)
         -- Reuse cached maxPower to avoid redundant API call
         local maxCP = maxPower
+        local nearMaxCP = maxCP - 1
 
+        local nearMaxCPColor = addonTable:GetOverrideResourceColor("NEAR_MAX_COMBO_POINTS") or color
+        local maxCPColor = addonTable:GetOverrideResourceColor("MAX_COMBO_POINTS") or color
         local overchargedCpColor = addonTable:GetOverrideResourceColor("OVERCHARGED_COMBO_POINTS") or color
         local charged = GetUnitChargedPowerPoints("player") or {}
         local chargedLookup = {}
@@ -1052,7 +1055,6 @@ function BarMixin:UpdateFragmentedPowerDisplay(layoutName, data, maxPower)
             local idx = displayOrder[pos]
             local cpFrame = self.FragmentedPowerBars[idx]
             local cpText  = self.FragmentedPowerBarTexts[idx]
-
             if cpFrame then
                 cpFrame:ClearAllPoints()
                 if self.StatusBar:GetOrientation() == "VERTICAL" then
@@ -1064,29 +1066,26 @@ function BarMixin:UpdateFragmentedPowerDisplay(layoutName, data, maxPower)
                 end
 
                 cpFrame:SetMinMaxValues(0, 1)
-
-                if chargedLookup[idx] then
-                    cpFrame:SetValue(1, data.smoothProgress and Enum.StatusBarInterpolation.ExponentialEaseOut or nil)
-                    if idx <= current then
-                        cpFrame:SetStatusBarColor(overchargedCpColor.r, overchargedCpColor.g, overchargedCpColor.b, overchargedCpColor.a or 1)
-                    else
-                        cpFrame:SetStatusBarColor(overchargedCpColor.r * 0.5, overchargedCpColor.g * 0.5, overchargedCpColor.b * 0.5, overchargedCpColor.a or 1)
-                    end
-                else
-                    if idx <= current then
-                        cpFrame:SetValue(1, data.smoothProgress and Enum.StatusBarInterpolation.ExponentialEaseOut or nil)
-                        cpFrame:SetStatusBarColor(color.r, color.g, color.b, color.a or 1)
-                    else
-                        cpFrame:SetValue(0, data.smoothProgress and Enum.StatusBarInterpolation.ExponentialEaseOut or nil)
-                        cpFrame:SetStatusBarColor(color.r * 0.5, color.g * 0.5, color.b * 0.5, color.a or 1)
-                    end
-                end
-                cpText:SetFormattedText("")
-
-                cpFrame:Show()
             end
-        end
-    elseif resource == Enum.PowerType.Essence then
+            cpFrame:SetValue(1, data.smoothProgress and Enum.StatusBarInterpolation.ExponentialEaseOut or nil)
+            if idx <= current then
+                if chargedLookup[idx] then
+                    cpFrame:SetStatusBarColor(overchargedCpColor.r, overchargedCpColor.g, overchargedCpColor.b, overchargedCpColor.a or 1)
+                elseif current == maxCP then
+                    cpFrame:SetStatusBarColor(maxCPColor.r, maxCPColor.g, maxCPColor.b, maxCPColor.a or 1)
+                elseif current == nearMaxCP then
+                    cpFrame:SetStatusBarColor(nearMaxCPColor.r, nearMaxCPColor.g, nearMaxCPColor.b, nearMaxCPColor.a or 1)
+                else
+                    cpFrame:SetStatusBarColor(color.r, color.g, color.b, color.a or 1)
+                end
+                
+            cpText:SetFormattedText("")
+            cpFrame:Show()
+            else
+                cpFrame:SetValue(0)
+                cpFrame:Hide()
+            end    
+        end    elseif resource == Enum.PowerType.Essence then
         local current = UnitPower("player", resource)
         local maxEssence = UnitPowerMax("player", resource)
         local regenRate = GetPowerRegenForPowerType(resource) or 0.2
